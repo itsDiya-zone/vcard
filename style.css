@@ -1,3 +1,115 @@
+:root {
+  --ink: #142749;
+  --primary: #142749;
+  --muted: #50627a;
+  --line: #d9e0eb;
+  --soft: #f3f6fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: #f3f5f8;
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.card {
+  max-width: 468px;
+  margin-inline: auto;
+  padding: clamp(16px, 5vw, 24px);
+  border-top: 6px solid var(--primary);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 28px #14274912;
+  overflow-wrap: anywhere;
+}
+
+.organisation {
+  margin: 0 0 16px;
+  font-weight: 700;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
+  line-height: 1.1;
+}
+
+#card-role {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  width: clamp(48px, 16vw, 64px);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #e1e8f2;
+  font-weight: 700;
+}
+
+dl {
+  margin: 20px 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+dd {
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+
+.save-contact, #copy-link, #download-qr {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  border: 1px solid var(--primary);
+  border-radius: 9px;
+  background: var(--primary);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.card-panel {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.card-panel summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
   font-weight: 700;
   cursor: pointer;
 }
@@ -38,7 +150,6 @@
 }
 
 #copy-link, #download-qr {
-  width: 100%;
   border-color: var(--line);
   background: var(--soft);
   color: var(--primary);
