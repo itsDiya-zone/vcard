@@ -33,4 +33,67 @@
 </details>
   </main>
 </body>
+</html><!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lidiya Fadiah | vCard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/qrcode.js" defer></script>
+  <script src="card.js" defer></script>
+</head>
+<body>
+  <main class="card">
+    <p class="organisation" id="organisation">HijauGrow</p>
+
+    <header class="profile">
+      <div>
+        <h1 id="card-name">Lidiya Fadlah</h1>
+        <p id="card-role">Ketua Pegawai Eksekutif</p>
+      </div>
+      <span class="avatar" id="card-avatar" aria-hidden="true">LF</span>
+    </header>
+
+    <dl>
+      <dt id="phone-label">Telefon pejabat</dt>
+      <dd id="card-phone">+60 3-0000 0000</dd>
+      <dt id="email-label">E-mel</dt>
+      <dd id="card-email">hello@hijaugrow.example</dd>
+    </dl>
+
+    <a class="save-contact" id="save-contact" href="contact.vcf" download>Simpan Contact</a>
+
+    <details id="share" class="card-panel" hidden>
+      <summary>Kongsi Kad</summary>
+      <p>Scan QR ini untuk buka kad pada telefon lain.</p>
+      <canvas id="card-qr" role="img" aria-label="Kod QR untuk buka kad ini"></canvas>
+      <p><a id="download-qr" download="vcard-qr.png" hidden>Muat turun QR</a></p>
+      <label for="share-link">Link kad</label>
+      <input id="share-link" type="url" readonly>
+      <button id="copy-link" type="button">Salin link</button>
+      <p id="share-status" role="status"></p>
+    </details>
+
+    <details id="builder" class="card-panel" hidden>
+      <summary>Buat Kad Sendiri</summary>
+      <form id="card-form">
+        <label for="name">Nama penuh</label>
+        <input id="name" name="name" maxlength="100" required autocomplete="name">
+        <label for="role">Jawatan</label>
+        <input id="role" name="role" maxlength="100" autocomplete="organization-title">
+        <label for="organisation-input">Organisasi</label>
+        <input id="organisation-input" name="organisation" maxlength="100" autocomplete="organization">
+        <label for="phone">Telefon</label>
+        <input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel">
+        <label for="email">E-mel</label>
+        <input id="email" name="email" type="email" maxlength="120" autocomplete="email">
+        <p>Isi telefon atau e-mel. Sesiapa yang ada link kad boleh lihat maklumat ini.</p>
+        <button class="save-contact" type="submit">Jana Kad &amp; QR</button>
+        <p id="form-status" role="status"></p>
+      </form>
+    </details>
+  </main>
+</body>
 </html>
+

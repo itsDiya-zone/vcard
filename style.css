@@ -56,3 +56,60 @@ dd {
   text-align: center;
   text-decoration: none;
 }
+
+
+.profile > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card-panel {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #d9e0eb;
+  border-radius: 8px;
+}
+
+.card-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.card-panel label {
+  display: block;
+  margin-top: 12px;
+}
+
+.card-panel input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #74839a;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.card-panel button {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid #142749;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.card-panel canvas {
+  display: block;
+  width: min(100%, 288px);
+  height: auto;
+  background: white;
+  image-rendering: pixelated;
+}
+
+.card-panel [hidden] {
+  display: none;
+}
+
+.card-panel [role="status"]:empty {
+  display: none;
+}
