@@ -1,0 +1,58 @@
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: #f3f5f8;
+  color: #142749;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.card {
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 24px;
+  border-top: 6px solid #142749;
+  border-radius: 12px;
+  background: white;
+}
+
+.organisation {
+  font-weight: 700;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
+  line-height: 1.1;
+}
+
+.avatar {
+  display: grid;
+  flex: 0 0 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e1e8f2;
+  font-weight: 700;
+}
+
+dd {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.save-contact {
+  display: block;
+  padding: 12px;
+  border-radius: 8px;
+  background: #142749;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+}
