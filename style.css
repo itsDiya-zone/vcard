@@ -560,3 +560,64 @@ button:hover,
     font-size: 16px;
   }
 }
+
+/* Optional photo controls and editor-only test results */
+[hidden] {
+  display: none !important;
+}
+.photo-editor {
+  margin-bottom: 20px;
+}
+.photo-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.photo-tools button {
+  width: auto;
+  font-size: 14px;
+  padding: 8px;
+}
+#thumbnail,
+#avatar img {
+  border-radius: 50%;
+  object-fit: cover;
+  width: 64px;
+  height: 64px;
+}
+#avatar img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.photo-editor details {
+  padding: 12px;
+  background: #f5f7fa;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.photo-editor summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.photo-editor dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 0;
+}
+.photo-editor dd {
+  margin: 0;
+  text-align: right;
+}
+#photo-message {
+  color: #903b19;
+}
+
+/* Actual WebP carried in the QR code */
+#received-photo {
+  width: min(100%, 112px);
+  border-radius: 50%;
+}

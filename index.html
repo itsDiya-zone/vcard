@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ms">
   <head>
     <meta charset="utf-8" />
@@ -6,6 +6,7 @@
     <title>Bina kad digital | vCard</title>
     <link rel="stylesheet" href="style.css" />
     <script src="vendor/qrcode.js" defer></script>
+    <script src="photo.js" defer></script>
     <script src="card.js" defer></script>
   </head>
   <body>
@@ -48,6 +49,50 @@
               <i data-icon="user"></i>
               Maklumat Profil
             </legend>
+            <!-- Local photo selection and experimental compression results -->
+            <div class="photo-editor">
+              <label for="photo">Gambar Profil (pilihan)</label>
+              <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+              <div class="photo-tools">
+                <img id="thumbnail" alt="Gambar profil" hidden />
+                <button type="button" id="change-photo" aria-describedby="photo-help">
+                  Pilih Gambar
+                </button>
+                <button type="button" id="remove-photo" hidden>Buang Gambar</button>
+              </div>
+              <p id="photo-help">
+                JPEG, PNG atau WebP sehingga 10 MB. Gambar diproses pada peranti ini dan
+                disertakan dalam pautan kad.
+              </p>
+              <p id="photo-message" role="status"></p>
+              <button id="without-photo" type="button" hidden>Jana QR tanpa gambar</button>
+              <details open>
+                <summary>Maklumat ujian</summary>
+
+                <dl>
+                  <dt>Saiz asal</dt>
+                  <dd id="original-size">â€“</dd>
+                  <dt>Saiz termampat</dt>
+                  <dd id="compressed-size">â€“</dd>
+                  <dt>Gambar penerima</dt>
+                  <dd>
+                    <img
+                      id="received-photo"
+                      alt="Gambar yang diterima melalui kod QR"
+                      hidden
+                    />
+                  </dd>
+                  <dt>Kualiti WebP</dt>
+                  <dd id="quality">–</dd>
+                  <dt>Resolusi akhir</dt>
+                  <dd id="resolution">â€“</dd>
+                  <dt>Panjang URL</dt>
+                  <dd id="url-size">â€“</dd>
+                  <dt>Status QR</dt>
+                  <dd id="qr-state">â€“</dd>
+                </dl>
+              </details>
+            </div>
             <div class="fields">
               <label class="wide">
                 Nama penuh

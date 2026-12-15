@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 // Page elements used by the editor and share panel
 const share = document.getElementById("share");
@@ -46,6 +46,15 @@ for (let i = 0; i < 28; i++) {
 
 let contactObjectUrl;
 let sharedCard;
+let sourcePhoto;
+let sharedPhoto;
+let processing = false;
+let requestId = 0;
+let qrTimer;
+const photoInput = document.querySelector("#photo");
+const photoMessage = document.querySelector("#photo-message");
+const noPhotoButton = document.querySelector("#without-photo");
+const qrState = document.querySelector("#qr-state");
 
 // Read the same fields from either the form or a shared link.
 function readCard(params) {
@@ -56,32 +65,89 @@ function readCard(params) {
       .get(input.name)
       ?.replace(/[\r\n]/g, " ")
       .trim();
-    if (value && value.length <= input.maxLength) card[input.name] = value;
+    if (value && value.length > input.maxLength) return null;
+    if (value) card[input.name] = value;
   }
   if (!card.phone) delete card.ext;
   return card;
 }
 
 function hasRequiredDetails(card) {
-  return card.name && (card.phone || card.mobile || card.email);
+  return card && card.name && (card.phone || card.mobile || card.email);
+}
+
+// Short keys leave more space for the photo. Old full names still work.
+const linkKeys = {
+  template: "t",
+  name: "n",
+  role: "r",
+  unit: "u",
+  organisation: "o",
+  phone: "p",
+  ext: "x",
+  mobile: "m",
+  email: "e",
+  address: "a",
+  website: "w",
+  photo: "i",
+};
+
+// Uppercase keys mark UTF-8 text packed as Base64URL. Ordinary links and
+// older cards keep their original spelling and need no special decoding.
+function linkParams(hash) {
+  const params = new URLSearchParams(hash);
+  for (const [field, key] of Object.entries(linkKeys)) {
+    for (const value of params.getAll(key)) params.append(field, value);
+    if (field === "photo" || field === "template") continue;
+    const packed = params.get(key.toUpperCase());
+    if (!packed || packed.length > 1400 || params.has(field)) continue;
+    try {
+      const raw = atob(packed.replaceAll("-", "+").replaceAll("_", "/"));
+      const bytes = Uint8Array.from(raw, (char) => char.charCodeAt(0));
+      params.set(field, new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    } catch {
+      // Ignore malformed packed values without disrupting the remaining fields.
+    }
+  }
+  const template = params.get("template");
+  if (template === "m") params.set("template", "minimal");
+  if (template === "w") params.set("template", "warna");
+  return params;
 }
 
 // Store the card details after # so the link works on GitHub Pages.
 function cardUrl(card) {
   const url = new URL(window.location.href);
   url.search = "";
-  url.hash = card ? new URLSearchParams(card).toString() : "";
+  const params = new URLSearchParams();
+  for (const [field, value] of Object.entries(card)) {
+    if (field === "template" && value === "korporat") continue;
+    const key = linkKeys[field];
+    if (field !== "photo" && field !== "template" && /[^\w.* -]/.test(value)) {
+      const bytes = new TextEncoder().encode(value);
+      const packed = base64Url(btoa(String.fromCharCode(...bytes)));
+      const ordinary = new URLSearchParams([[key, value]]).toString();
+      if (packed.length + 2 < ordinary.length) {
+        params.set(key.toUpperCase(), packed);
+        continue;
+      }
+    }
+    params.set(key, field === "template" ? value[0] : value);
+  }
+  url.hash = params.toString();
   return url;
 }
 
 // Turn the share link into a QR code and a downloadable PNG.
 function drawQr() {
+  clearTimeout(qrTimer);
   const url = shareLink.value;
   downloadQr.hidden = true;
   qrCanvas.hidden = true;
   shareStatus.textContent = "";
 
   try {
+    if (!url || urlBytes(url) > QR_LIMIT) throw Error();
     const qr = qrcode(0, "M");
     qr.addData(url);
     qr.make();
@@ -109,9 +175,15 @@ function drawQr() {
     downloadQr.href = qrCanvas.toDataURL("image/png");
     qrCanvas.hidden = false;
     downloadQr.hidden = false;
+    qrState.textContent = "Berjaya dijana";
   } catch {
+    qrState.textContent = "Gagal dijana";
     shareStatus.textContent =
       "Kod QR gagal dijana. Pendekkan maklumat atau gunakan pautan kad.";
+    if (sourcePhoto && !sharedCard) {
+      photoMessage.textContent = shareStatus.textContent;
+      noPhotoButton.hidden = false;
+    }
   }
 }
 
@@ -139,7 +211,7 @@ function foldVCardLine(line) {
 }
 
 // Build the .vcf file using only the details provided.
-function setContactDownload(card) {
+function setContactDownload(card, photo) {
   if (contactObjectUrl) URL.revokeObjectURL(contactObjectUrl);
   contactObjectUrl = null;
   if (!card) {
@@ -163,6 +235,7 @@ function setContactDownload(card) {
   if (card.phone)
     lines.push(`TEL;TYPE=WORK:${escapeVCard(card.phone + (card.ext ? " x" + card.ext : ""))}`);
   if (card.email) lines.push(`EMAIL:${escapeVCard(card.email)}`);
+  if (photo?.jpeg) lines.push("PHOTO;ENCODING=b;TYPE=JPEG:" + photo.jpeg);
   lines.push("END:VCARD");
   const contents = lines.map(foldVCardLine).join("\r\n") + "\r\n";
   contactObjectUrl = URL.createObjectURL(
@@ -177,10 +250,15 @@ function setSharePanelOpen(open) {
 }
 
 // Show initials and contact details on the card. Placeholders stay here.
-function renderPreview(card) {
+function renderPreview(card, photo) {
   document.querySelector("#card").className = card.template;
   const avatar = document.querySelector("#avatar");
-  if (card.name) {
+  if (photo) {
+    const image = new Image();
+    image.src = photo.src;
+    image.alt = "";
+    avatar.replaceChildren(image);
+  } else if (card.name) {
     avatar.textContent = card.name
       .split(/\s+/)
       .slice(0, 2)
@@ -207,7 +285,7 @@ function renderPreview(card) {
 }
 
 // Only allow downloads and sharing when the card is complete.
-function updateActions(card) {
+function updateActions(card, photo) {
   const fields = form.elements;
   fields.namedItem("name").setCustomValidity(card.name ? "" : "Masukkan nama penuh.");
   fields.phone.setCustomValidity(
@@ -216,32 +294,170 @@ function updateActions(card) {
       : "Masukkan nombor telefon pejabat, telefon peribadi atau e-mel.",
   );
   const valid = sharedCard || (hasRequiredDetails(card) && form.checkValidity());
-  setContactDownload(valid ? card : null);
-  shareLink.value = valid ? cardUrl(card).href : "";
+  clearTimeout(qrTimer);
+  qrCanvas.hidden = downloadQr.hidden = true;
+  const blocked = processing || (!sharedCard && sourcePhoto && !photo);
+  const ready = valid && !blocked;
+  setContactDownload(ready ? card : null, sharedCard ? photo : sourcePhoto);
+  shareLink.value = ready ? cardUrl(photo ? { ...card, photo: photo.value } : card).href : "";
   formStatus.textContent = "";
-  if (!valid) setSharePanelOpen(false);
-  else if (!share.hidden) drawQr();
+  const bytes = urlBytes(shareLink.value);
+  document.querySelector("#url-size").textContent = bytes ? bytes + " bait" : "–";
+  if (!ready) {
+    setSharePanelOpen(false);
+    qrState.textContent = processing
+      ? "Memproses…"
+      : blocked
+        ? "Gambar tidak muat"
+        : "Lengkapkan maklumat";
+    return;
+  }
+  if (bytes > QR_LIMIT) {
+    qrState.textContent = "URL terlalu panjang";
+    formStatus.textContent =
+      "Maklumat melebihi had QR. Pendekkan maklumat atau kongsi pautan.";
+  } else qrState.textContent = "Menjana…";
+  // Wait for typing to pause before drawing a dense QR code.
+  if (!sharedCard || !share.hidden) qrTimer = setTimeout(drawQr, 300);
 }
 
-function render() {
+let renderId = 0;
+
+async function editorPhoto(card, id) {
+  let photo;
+  noPhotoButton.hidden = true;
+  if (sourcePhoto && !processing) {
+    try {
+      photo = await fitPhoto(sourcePhoto, card);
+      if (id !== renderId) return;
+      photoMessage.textContent = sourcePhoto.jpeg
+        ? ""
+        : "Kenalan akan disimpan tanpa gambar kerana JPEG tidak disokong.";
+    } catch (error) {
+      if (id !== renderId) return;
+      photoMessage.textContent = error.message;
+      noPhotoButton.hidden = false;
+    }
+  }
+  const thumbnail = document.querySelector("#thumbnail");
+  thumbnail.hidden = !sourcePhoto;
+  document.querySelector("#remove-photo").hidden = !sourcePhoto;
+  document.querySelector("#change-photo").textContent = sourcePhoto
+    ? "Tukar Gambar"
+    : "Pilih Gambar";
+  if (sourcePhoto) thumbnail.src = sourcePhoto.src;
+  else thumbnail.removeAttribute("src");
+  document.querySelector("#original-size").textContent = sourcePhoto
+    ? sourcePhoto.original + " bait"
+    : "–";
+  document.querySelector("#compressed-size").textContent = photo ? photo.bytes + " bait" : "–";
+  document.querySelector("#resolution").textContent = photo
+    ? photo.size + " × " + photo.size
+    : "–";
+  const received = document.querySelector("#received-photo");
+  received.hidden = !photo;
+  if (photo) received.src = photo.src;
+  else received.removeAttribute("src");
+  document.querySelector("#quality").textContent = photo ? photo.quality + " / 100" : "–";
+  return photo;
+}
+
+async function render() {
+  const id = ++renderId;
   const card = sharedCard || readCard(new FormData(form));
-  renderPreview(card);
-  updateActions(card);
+  if (!card) {
+    formStatus.textContent = "Maklumat terlalu panjang.";
+    setContactDownload(null);
+    setSharePanelOpen(false);
+    shareLink.value = "";
+    return;
+  }
+  renderPreview(card, sharedCard ? sharedPhoto : sourcePhoto);
+  if (!sharedCard && sourcePhoto && !processing) {
+    // Never offer a stale link while comparing the latest photo candidates.
+    clearTimeout(qrTimer);
+    shareLink.value = "";
+    qrCanvas.hidden = downloadQr.hidden = true;
+    saveContact.removeAttribute("href");
+    qrState.textContent = "Memproses…";
+  }
+  const photo = sharedCard ? sharedPhoto : await editorPhoto(card, id);
+  if (id === renderId) updateActions(card, photo);
 }
 
-// Open a shared card if the link contains valid details. Otherwise show the editor.
-function loadCard() {
-  const hash = location.hash.slice(1);
-  const card = readCard(new URLSearchParams(hash));
+// Ignore old decoding results if another file or card was selected meanwhile.
+async function loadCard() {
+  const id = ++requestId;
+  const params = linkParams(location.hash.slice(1));
+  const card = readCard(params);
   sharedCard = hasRequiredDetails(card) ? card : null;
+  sharedPhoto = null;
+  processing = false;
   document.body.classList.toggle("shared", !!sharedCard);
   document.title = sharedCard ? card.name + " | vCard" : "Bina kad digital | vCard";
   setSharePanelOpen(false);
+  if (sharedCard && params.has("photo")) {
+    processing = true;
+    render();
+    try {
+      if (params.getAll("photo").length !== 1) throw Error();
+      const photo = await restorePhoto(params.get("photo"));
+      if (id !== requestId) return;
+      sharedPhoto = photo;
+    } catch {
+      // Invalid photos never prevent access to the contact.
+    }
+    if (id !== requestId) return;
+    processing = false;
+  }
+  render();
+  if (params.has("name") && !card)
+    formStatus.textContent = "Maklumat dalam pautan terlalu panjang.";
+}
+
+photoInput.addEventListener("change", async () => {
+  const file = photoInput.files[0];
+  if (!file) return;
+  const id = ++requestId;
+  photoInput.value = "";
+  processing = true;
+  photoMessage.textContent = "Memproses gambar…";
+  render();
+  try {
+    const prepared = await preparePhoto(file);
+    if (id !== requestId) return;
+    sourcePhoto = prepared;
+  } catch (error) {
+    if (id !== requestId) return;
+    sourcePhoto = null;
+    photoMessage.textContent = error.message;
+  }
+  processing = false;
+  render();
+});
+
+function removePhoto() {
+  requestId++;
+  processing = false;
+  sourcePhoto = null;
+  photoMessage.textContent = "";
   render();
 }
 
+document.querySelector("#change-photo").onclick = () => photoInput.click();
+document.querySelector("#remove-photo").onclick = removePhoto;
+noPhotoButton.onclick = () => {
+  if (!form.reportValidity()) return;
+  removePhoto();
+  openShare();
+};
+
 function openShare() {
   if (!sharedCard && !form.reportValidity()) return;
+  if (!shareLink.value) {
+    if (!sharedCard) photoMessage.scrollIntoView({ block: "center" });
+    return;
+  }
   setSharePanelOpen(true);
   drawQr();
   if (location.protocol === "file:")
