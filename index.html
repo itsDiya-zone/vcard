@@ -1,63 +1,209 @@
 <!doctype html>
 <html lang="ms">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lidiya Fadiah | vCard</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="vendor/qrcode.js" defer></script>
-  <script src="card.js" defer></script>
-</head>
-<body>
-  <main class="card">
-    <p class="organisation" id="organisation">HijauGrow</p>
-
-    <header class="profile">
-      <div>
-        <h1 id="card-name">Lidiya Fadlah</h1>
-        <p id="card-role">Ketua Pegawai Eksekutif</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bina kad digital | vCard</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="vendor/qrcode.js" defer></script>
+    <script src="card.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap brand">
+        <i data-icon="card"></i>
+        vCard
       </div>
-      <span class="avatar" id="card-avatar" aria-hidden="true">LF</span>
     </header>
+    <main class="wrap">
+      <h1>Bina kad digital anda</h1>
+      <div class="workspace">
+        <!-- Card customization form -->
+        <form id="card-form">
+          <fieldset>
+            <legend>
+              <i data-icon="grid"></i>
+              Pilih Templat
+            </legend>
+            <div class="choices">
+              <label>
+                <input type="radio" name="template" value="korporat" checked />
+                <span class="thumb korporat"></span>
+                Korporat
+              </label>
+              <label>
+                <input type="radio" name="template" value="minimal" />
+                <span class="thumb minimal"></span>
+                Minimal
+              </label>
+              <label>
+                <input type="radio" name="template" value="warna" />
+                <span class="thumb warna"></span>
+                Warna Organisasi
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>
+              <i data-icon="user"></i>
+              Maklumat Profil
+            </legend>
+            <div class="fields">
+              <label class="wide">
+                Nama penuh
+                <b>*</b>
+                <input
+                  name="name"
+                  required
+                  maxlength="100"
+                  autocomplete="name"
+                  placeholder="Masukkan nama penuh"
+                />
+              </label>
+              <label>
+                Jawatan
+                <input
+                  name="role"
+                  maxlength="100"
+                  autocomplete="organization-title"
+                  placeholder="Contoh: Pengurus"
+                />
+              </label>
+              <label>
+                Bahagian/Unit
+                <input name="unit" maxlength="100" placeholder="Contoh: Pemasaran" />
+              </label>
+              <label class="wide">
+                Organisasi
+                <input
+                  name="organisation"
+                  maxlength="100"
+                  autocomplete="organization"
+                  placeholder="Nama organisasi"
+                />
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>
+              <i data-icon="phone"></i>
+              Maklumat Hubungan
+            </legend>
+            <p>Masukkan sekurang-kurangnya satu nombor telefon atau e-mel.</p>
+            <div class="fields">
+              <label>
+                Telefon pejabat
+                <input
+                  name="phone"
+                  type="tel"
+                  maxlength="30"
+                  autocomplete="work tel"
+                  placeholder="03-1234 5678"
+                />
+              </label>
+              <label>
+                Sambungan telefon
+                <input
+                  name="ext"
+                  maxlength="10"
+                  inputmode="numeric"
+                  placeholder="Contoh: 123"
+                />
+              </label>
+              <label class="wide">
+                Nombor telefon peribadi (pilihan)
+                <input
+                  name="mobile"
+                  type="tel"
+                  maxlength="30"
+                  autocomplete="mobile tel"
+                  placeholder="012-345 6789"
+                />
+              </label>
+              <label class="wide">
+                E-mel
+                <input
+                  name="email"
+                  type="email"
+                  maxlength="120"
+                  autocomplete="email"
+                  placeholder="nama@contoh.com"
+                />
+              </label>
+              <label class="wide">
+                Alamat pejabat
+                <input
+                  name="address"
+                  maxlength="250"
+                  autocomplete="street-address"
+                  placeholder="Alamat penuh pejabat"
+                />
+              </label>
+              <label class="wide">
+                Laman web
+                <input
+                  name="website"
+                  maxlength="150"
+                  inputmode="url"
+                  autocomplete="url"
+                  placeholder="www.contoh.com"
+                />
+              </label>
+            </div>
+          </fieldset>
+          <button class="primary" type="submit">
+            <i data-icon="qr"></i>
+            Jana Kad &amp; QR
+          </button>
+          <p role="status" id="form-status"></p>
+        </form>
 
-    <dl>
-      <dt id="phone-label">Telefon pejabat</dt>
-      <dd id="card-phone">+60 3-0000 0000</dd>
-      <dt id="email-label">E-mel</dt>
-      <dd id="card-email">hello@hijaugrow.example</dd>
-    </dl>
+        <!-- Live preview and shared card view -->
+        <section class="preview" aria-label="Kad digital">
+          <h2>
+            Pratonton Kad
+            <small>Langsung</small>
+          </h2>
 
-    <a class="save-contact" id="save-contact" href="contact.vcf" download>Simpan Contact</a>
+          <!-- Layout for the card -->
+          <article id="card">
+            <div class="art" aria-hidden="true">
+              <svg id="waves" viewBox="0 0 200 340" preserveAspectRatio="none"></svg>
+              <div id="avatar"></div>
+            </div>
+            <div class="info">
+              <div id="organisation"></div>
+              <div id="person"></div>
+              <div id="role"></div>
+              <div id="unit"></div>
+              <div id="contacts"></div>
+            </div>
+          </article>
 
-    <details id="share" class="card-panel" hidden>
-      <summary>Kongsi Kad</summary>
-      <p>Scan QR ini untuk buka kad pada telefon lain.</p>
-      <canvas id="card-qr" role="img" aria-label="Kod QR untuk buka kad ini"></canvas>
-      <p><a id="download-qr" download="vcard-qr.png" hidden>Muat turun QR</a></p>
-      <label for="share-link">Link kad</label>
-      <input id="share-link" type="url" readonly>
-      <button id="copy-link" type="button">Salin link</button>
-      <p id="share-status" role="status"></p>
-    </details>
+          <!-- Save and share buttons -->
+          <div class="actions">
+            <a id="save-contact" class="primary" download="contact.vcf" tabindex="0">
+              <i data-icon="save"></i>
+              Simpan Kenalan
+            </a>
+            <button id="toggle" aria-controls="share" aria-expanded="false">
+              <i data-icon="share"></i>
+              Kongsi Kad
+            </button>
+          </div>
 
-    <details id="builder" class="card-panel" hidden>
-      <summary>Buat Kad Sendiri</summary>
-      <form id="card-form">
-        <label for="name">Nama penuh</label>
-        <input id="name" name="name" maxlength="100" required autocomplete="name">
-        <label for="role">Jawatan</label>
-        <input id="role" name="role" maxlength="100" autocomplete="organization-title">
-        <label for="organisation-input">Organisasi</label>
-        <input id="organisation-input" name="organisation" maxlength="100" autocomplete="organization">
-        <label for="phone">Telefon</label>
-        <input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel">
-        <label for="email">E-mel</label>
-        <input id="email" name="email" type="email" maxlength="120" autocomplete="email">
-        <p>Isi telefon atau e-mel. Sesiapa yang ada link kad boleh lihat maklumat ini.</p>
-        <button class="save-contact" type="submit">Jana Kad &amp; QR</button>
-        <p id="form-status" role="status"></p>
-      </form>
-    </details>
-  </main>
-</body>
+          <!-- QR code and link shown when sharing -->
+          <div id="share" hidden>
+            <p>Imbas kod QR untuk membuka kad ini.</p>
+            <canvas id="card-qr" role="img" aria-label="Kod QR kad"></canvas>
+            <a id="download-qr" download="vcard-qr.png">Muat turun QR</a>
+            <p>Sesiapa yang mempunyai pautan ini boleh melihat maklumat kad.</p>
+            <input aria-label="Pautan kad" id="share-link" readonly />
+            <button id="copy-link">Salin pautan</button>
+            <p id="share-status" role="status"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
 </html>
