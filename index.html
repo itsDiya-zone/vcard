@@ -14,10 +14,10 @@
       <div class="wrap brand">
         <i data-icon="card"></i>
         vCard
+        <h1>Penjana Kad Digital</h1>
       </div>
     </header>
     <main class="wrap">
-      <h1>Bina kad digital anda</h1>
       <div class="workspace">
         <!-- Card customization form -->
         <form id="card-form">
@@ -29,17 +29,17 @@
             <div class="choices">
               <label>
                 <input type="radio" name="template" value="korporat" checked />
-                <span class="thumb korporat"></span>
+                <span class="thumb korporat"><span></span></span>
                 Korporat
               </label>
               <label>
                 <input type="radio" name="template" value="minimal" />
-                <span class="thumb minimal"></span>
+                <span class="thumb minimal"><span></span></span>
                 Minimal
               </label>
               <label>
                 <input type="radio" name="template" value="warna" />
-                <span class="thumb warna"></span>
+                <span class="thumb warna"><span></span></span>
                 Warna Organisasi
               </label>
             </div>
@@ -51,29 +51,35 @@
             </legend>
             <!-- Local photo selection and experimental compression results -->
             <div class="photo-editor">
-              <label for="photo">Gambar Profil (pilihan)</label>
               <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden />
               <div class="photo-tools">
+                <i class="photo-icon" data-icon="camera"></i>
                 <img id="thumbnail" alt="Gambar profil" hidden />
-                <button type="button" id="change-photo" aria-describedby="photo-help">
-                  Pilih Gambar
-                </button>
-                <button type="button" id="remove-photo" hidden>Buang Gambar</button>
+                <div class="photo-label">
+                  <label for="photo">
+                    Gambar profil
+                    <span>(pilihan)</span>
+                  </label>
+                  <p id="photo-help">JPEG, PNG atau WebP · Maks. 10 MB</p>
+                </div>
+                <div class="photo-buttons">
+                  <button type="button" id="change-photo" aria-describedby="photo-help">
+                    Pilih Gambar
+                  </button>
+                  <button type="button" id="remove-photo" hidden>Buang Gambar</button>
+                </div>
               </div>
-              <p id="photo-help">
-                JPEG, PNG atau WebP sehingga 10 MB. Gambar diproses pada peranti ini dan
-                disertakan dalam pautan kad.
-              </p>
+
               <p id="photo-message" role="status"></p>
               <button id="without-photo" type="button" hidden>Jana QR tanpa gambar</button>
-              <details open>
+              <details id="diagnostics" hidden open>
                 <summary>Maklumat ujian</summary>
 
                 <dl>
                   <dt>Saiz asal</dt>
-                  <dd id="original-size">â€“</dd>
+                  <dd id="original-size">–</dd>
                   <dt>Saiz termampat</dt>
-                  <dd id="compressed-size">â€“</dd>
+                  <dd id="compressed-size">–</dd>
                   <dt>Gambar penerima</dt>
                   <dd>
                     <img
@@ -85,11 +91,11 @@
                   <dt>Kualiti WebP</dt>
                   <dd id="quality">–</dd>
                   <dt>Resolusi akhir</dt>
-                  <dd id="resolution">â€“</dd>
+                  <dd id="resolution">–</dd>
                   <dt>Panjang URL</dt>
-                  <dd id="url-size">â€“</dd>
+                  <dd id="url-size">–</dd>
                   <dt>Status QR</dt>
-                  <dd id="qr-state">â€“</dd>
+                  <dd id="qr-state">–</dd>
                 </dl>
               </details>
             </div>
@@ -97,6 +103,7 @@
               <label class="wide">
                 Nama penuh
                 <b>*</b>
+                <span class="required">Wajib</span>
                 <input
                   name="name"
                   required
@@ -134,7 +141,7 @@
               <i data-icon="phone"></i>
               Maklumat Hubungan
             </legend>
-            <p>Masukkan sekurang-kurangnya satu nombor telefon atau e-mel.</p>
+            <p>Isi sekurang-kurangnya satu nombor telefon atau e-mel.</p>
             <div class="fields">
               <label>
                 Telefon pejabat
@@ -155,8 +162,8 @@
                   placeholder="Contoh: 123"
                 />
               </label>
-              <label class="wide">
-                Nombor telefon peribadi (pilihan)
+              <label>
+                Telefon peribadi
                 <input
                   name="mobile"
                   type="tel"
@@ -165,7 +172,7 @@
                   placeholder="012-345 6789"
                 />
               </label>
-              <label class="wide">
+              <label>
                 E-mel
                 <input
                   name="email"
@@ -206,24 +213,27 @@
         <!-- Live preview and shared card view -->
         <section class="preview" aria-label="Kad digital">
           <h2>
+            <i data-icon="eye"></i>
             Pratonton Kad
             <small>Langsung</small>
           </h2>
 
           <!-- Layout for the card -->
-          <article id="card">
-            <div class="art" aria-hidden="true">
-              <svg id="waves" viewBox="0 0 200 340" preserveAspectRatio="none"></svg>
-              <div id="avatar"></div>
-            </div>
-            <div class="info">
-              <div id="organisation"></div>
-              <div id="person"></div>
-              <div id="role"></div>
-              <div id="unit"></div>
-              <div id="contacts"></div>
-            </div>
-          </article>
+          <div class="stage">
+            <article id="card">
+              <div class="art" aria-hidden="true">
+                <svg id="waves" viewBox="0 0 200 340" preserveAspectRatio="none"></svg>
+                <div id="avatar"></div>
+              </div>
+              <div class="info">
+                <div id="organisation"></div>
+                <div id="person"></div>
+                <div id="role"></div>
+                <div id="unit"></div>
+                <div id="contacts"></div>
+              </div>
+            </article>
+          </div>
 
           <!-- Save and share buttons -->
           <div class="actions">
@@ -239,12 +249,31 @@
 
           <!-- QR code and link shown when sharing -->
           <div id="share" hidden>
-            <p>Imbas kod QR untuk membuka kad ini.</p>
-            <canvas id="card-qr" role="img" aria-label="Kod QR kad"></canvas>
-            <a id="download-qr" download="vcard-qr.png">Muat turun QR</a>
-            <p>Sesiapa yang mempunyai pautan ini boleh melihat maklumat kad.</p>
-            <input aria-label="Pautan kad" id="share-link" readonly />
-            <button id="copy-link">Salin pautan</button>
+            <h3>
+              <i data-icon="qr"></i>
+              Kongsi kad digital
+            </h3>
+            <div class="share-layout">
+              <canvas id="card-qr" role="img" aria-label="Kod QR kad"></canvas>
+              <div class="share-tools">
+                <p>Imbas kod QR atau salin pautan kad.</p>
+                <a id="download-qr" download="vcard-qr.png">
+                  <i data-icon="save"></i>
+                  Muat turun QR
+                </a>
+
+                <div class="link-row">
+                  <input aria-label="Pautan kad" id="share-link" readonly />
+                  <button id="copy-link">
+                    <i data-icon="copy"></i>
+                    Salin pautan
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p>
+              Sesiapa yang mempunyai pautan boleh melihat maklumat dan gambar pada kad ini.
+            </p>
             <p id="share-status" role="status"></p>
           </div>
         </section>

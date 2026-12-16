@@ -10,10 +10,16 @@ const form = document.getElementById("card-form");
 const formStatus = document.getElementById("form-status");
 const saveContact = document.getElementById("save-contact");
 
+// Keep the diagnostics local to the editor. cardUrl clears the query string.
+document.querySelector("#diagnostics").hidden =
+  new URLSearchParams(location.search).get("debug") !== "1";
 const toggle = document.querySelector("#toggle");
 
 // SVG paths for the interface icons
 const icons = {
+  camera: "M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
+  eye: "M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  copy: "M9 9h12v12H9z M5 15H3V3h12v2",
   card: "M2 4h20v16H2z M6 9h3v3H6z M6 16h4 M14 10h4 M14 14h4",
   user: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-2a8 6 0 0 1 16 0v2",
   grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
@@ -267,7 +273,9 @@ function renderPreview(card, photo) {
       .toUpperCase();
   } else avatar.innerHTML = icon("user");
 
-  document.querySelector("#person").textContent = card.name || "Nama Anda";
+  const person = document.querySelector("#person");
+  person.textContent = card.name || "Nama Anda";
+  person.classList.toggle("long", (card.name?.length || 0) > 24);
   for (const key of ["organisation", "role", "unit"]) {
     document.getElementById(key).textContent = card[key] || "";
   }
@@ -293,11 +301,19 @@ function updateActions(card, photo) {
       ? ""
       : "Masukkan nombor telefon pejabat, telefon peribadi atau e-mel.",
   );
+  fields.email.setCustomValidity(
+    fields.email.validity.typeMismatch ? "Masukkan alamat e-mel yang sah." : "",
+  );
   const valid = sharedCard || (hasRequiredDetails(card) && form.checkValidity());
   clearTimeout(qrTimer);
   qrCanvas.hidden = downloadQr.hidden = true;
   const blocked = processing || (!sharedCard && sourcePhoto && !photo);
   const ready = valid && !blocked;
+  toggle.disabled = Boolean(blocked);
+  form.querySelector('[type="submit"]').disabled = processing;
+  document.querySelector("#change-photo").disabled = processing;
+  saveContact.setAttribute("aria-disabled", String(!ready));
+  saveContact.tabIndex = ready ? 0 : -1;
   setContactDownload(ready ? card : null, sharedCard ? photo : sourcePhoto);
   shareLink.value = ready ? cardUrl(photo ? { ...card, photo: photo.value } : card).href : "";
   formStatus.textContent = "";
@@ -436,19 +452,19 @@ photoInput.addEventListener("change", async () => {
   render();
 });
 
-function removePhoto() {
+async function removePhoto() {
   requestId++;
   processing = false;
   sourcePhoto = null;
   photoMessage.textContent = "";
-  render();
+  await render();
 }
 
 document.querySelector("#change-photo").onclick = () => photoInput.click();
 document.querySelector("#remove-photo").onclick = removePhoto;
-noPhotoButton.onclick = () => {
+noPhotoButton.onclick = async () => {
   if (!form.reportValidity()) return;
-  removePhoto();
+  await removePhoto();
   openShare();
 };
 
@@ -475,6 +491,7 @@ toggle.addEventListener("click", () =>
   share.hidden ? openShare() : setSharePanelOpen(false),
 );
 saveContact.addEventListener("click", () => {
+  if (!saveContact.href) return;
   if (!sharedCard) form.reportValidity();
 });
 saveContact.addEventListener("keydown", (event) => {
@@ -483,6 +500,7 @@ saveContact.addEventListener("keydown", (event) => {
 
 document.getElementById("copy-link").addEventListener("click", async () => {
   try {
+    if (!shareLink.value) return;
     await navigator.clipboard.writeText(shareLink.value);
     shareStatus.textContent = "Pautan telah disalin.";
   } catch {
