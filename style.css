@@ -887,3 +887,15 @@ h3 {
     font-size: 17px;
   }
 }
+.form-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.form-actions .secondary {
+    flex: 1;
+}
+
+.form-actions .primary {
+    flex: 2;
+}

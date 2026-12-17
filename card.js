@@ -483,6 +483,9 @@ function openShare() {
 
 // Update the preview as the user types.
 form.addEventListener("input", render);
+form.addEventListener("reset", () => {
+  setTimeout(removePhoto,0);
+});
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   openShare();
